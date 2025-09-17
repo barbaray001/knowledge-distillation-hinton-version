@@ -24,7 +24,8 @@ class CrossEntropyLossForSoftTarget(nn.Module):
 MNIST_DIR = '../mnist/'
 
 # Create gpu device
-device = torch.device('cuda')
+# device = torch.device('cuda')
+device = torch.device('cpu')
 print(device)
 
 # Create model
@@ -47,12 +48,19 @@ optimizer = optim.SGD(teacher_model.parameters(), lr=0.1)
 # Define schedule for learning rate and momentum
 lr_init = 0.1
 gamma = 0.998
-lrs = np.zeros(shape=(3000,))
+# lrs = np.zeros(shape=(3000,))
+lrs = np.zeros(shape=(300,))
 lr = lr_init
-for step in range(3000):
+# for step in range(3000):
+#     lrs[step] = lr
+#     lr *= gamma
+# momentums = np.concatenate([np.linspace(0.5, 0.99, 500), np.full(shape=(2500,), fill_value=0.99)])
+num_epochs = 300
+for step in range(num_epochs):
     lrs[step] = lr
     lr *= gamma
-momentums = np.concatenate([np.linspace(0.5, 0.99, 500), np.full(shape=(2500,), fill_value=0.99)])
+momentums = np.concatenate([np.linspace(0.5, 0.99, int(num_epochs/6)), np.full(shape=(int(num_epochs*5/6),), fill_value=0.99)])
+
 list_lr_momentum_scheduler = scheduler.ListScheduler(optimizer, lrs=lrs, momentums=momentums)
 
 # Load dataset
@@ -65,7 +73,7 @@ train_data = torchvision.datasets.MNIST(MNIST_DIR, train=True, download=True,
 train_loader = torch.utils.data.DataLoader(train_data, batch_size=100, shuffle=True)
 
 teacher_model.train()
-for epoch_count in range(3000):
+for epoch_count in range(num_epochs):
     print('epoch: {}'.format(epoch_count))
 
     ## Optimize parameters
